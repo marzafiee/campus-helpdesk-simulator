@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# ignoring vscode as wel
+.vscode/
