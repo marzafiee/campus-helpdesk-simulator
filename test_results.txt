@@ -1,0 +1,10 @@
+PASS  test_empty_cases
+PASS  test_one_node_trap
+PASS  test_fifo_order
+PASS  test_worked_example
+PASS  test_invalid_input_changes_nothing
+PASS  test_lookup_and_tree
+PASS  test_sorts_all_orders
+PASS  test_reports_preserve_state_after_mixed_ops
+
+8 / 8 tests passed
