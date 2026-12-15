@@ -104,7 +104,7 @@ class ProcessingStack:
         return not self._values
 
     def pop(self) -> "Request | None":
-        """remove and return the top value in our stack or None if empty. O(1)"""
+        """remove and return the top value in our stack or None if empty. O(1) amortized"""
         if self.is_empty():
             return None
         top_value = self._values[-1]  # since it's a list under the hood
