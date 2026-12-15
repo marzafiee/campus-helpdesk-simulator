@@ -1,6 +1,6 @@
 from models import Request
 from structures import LinkedWaitingLine, ProcessingStack, CategoryTree
-# from sorting import insertion_sort, merge_sort
+from sorting import insertion_sort, merge_sort
 
 
 class Helpdesk:
