@@ -1,9 +1,136 @@
+"""Node class that holds 1 request and a next link, starting at None
+
+functions in this file:
+
+class Node
+    __init__(request)
+        docstring: none
+        why: pairs one request with the link needed to connect waiting-line nodes
+        scenario: Node(Request(1, "Student A", "Course Registration", "Cannot add elective", 15)).request -> request 1; its next link starts as None
+
+class LinkedWaitingLine
+    __init__()
+        docstring: none
+        why: initializes front and rear pointers plus a count for constant-time end operations
+        scenario: LinkedWaitingLine() -> empty line with head and tail set to None
+    getters: head, tail, size
+        docstring: none
+        why: exposes the line's endpoints and count for inspection
+        scenario: line = LinkedWaitingLine(); line.add_last(Request(1, "Student A", "Course Registration", "Cannot add elective", 15)) -> head.request and tail.request are request 1, and size is 1
+    is_empty()
+        docstring: none
+        why: checks whether removal or display has any waiting work
+        scenario: LinkedWaitingLine().is_empty() -> True
+    __len__()
+        docstring: none
+        why: lets callers read the recorded number of waiting nodes
+        scenario: after adding Request(1, "Student A", "Course Registration", "Cannot add elective", 15) and Request(2, "Student B", "Wi-Fi", "No connection", 5), len(line) -> 2
+    add_last(request)
+        docstring: enqueuing at the end of the linked list
+        why: preserves FIFO registration order with O(1) worst-case insertion
+        scenario: line.add_last(request_a), then line.add_last(request_b), where request_a is Student A's Course Registration request and request_b is Student B's Wi-Fi request -> Student A at the head and Student B at the tail
+    add_first(request)
+        docstring: adding a node (request) at the front of the linked list. this is used by undo
+        why: restores an undone request to the front in O(1) worst case
+        scenario: line.add_first(request_a) on a line beginning with request_b -> Student A becomes the head, where request_a is Student A's Course Registration request and request_b is Student B's Wi-Fi request
+    remove_first()
+        docstring: removing (dequeueing) the front request/node
+        why: processes the next request in O(1) worst case and clears both ends when it was the only node
+        scenario: line.remove_first() from [request_a, request_b] -> returns Student A's request; Student B becomes the head
+    convert_to_list()
+        docstring: converts the linked list to a plain list - O(n) since it traverses
+        why: provides a simple ordered view without exposing linked nodes
+        scenario: line.convert_to_list() for [request_a, request_b] -> [Student A's request, Student B's request]
+
+class ProcessingStack
+    __init__()
+        docstring: none
+        why: creates an empty last-in, first-out store for processed requests
+        scenario: ProcessingStack() -> empty stack
+    push(request)
+        docstring: appends to the end of the list
+        why: records a processed request at the stack top in O(1) amortized time
+        scenario: stack.push(request_a), then stack.push(request_b) -> Student B's request is at the top
+    is_empty()
+        docstring: none
+        why: lets processing and undo check whether the stack has a value
+        scenario: ProcessingStack().is_empty() -> True
+    pop()
+        docstring: remove and return the top value in our stack or None if empty. O(1)
+        why: takes the newest processed request for undo in O(1) amortized time
+        scenario: after stack.push(request_a), stack.pop() -> Student A's request and the stack is empty
+    peek()
+        docstring: see the first item on the stack w/out removing it
+        why: inspects the newest processed request without changing the stack
+        scenario: after stack.push(request_a), stack.peek() -> Student A's request and it remains on the stack
+    __len__()
+        docstring: none
+        why: reports how many processed requests can be undone
+        scenario: after stack.push(request_a), len(stack) -> 1 for Student A's request
+    convert_to_list()
+        docstring: this copies the contents of the stack  from the bottom to the top for diaplay and testing purposes
+        why: gives tests and displays a copy in stack order
+        scenario: stack.convert_to_list() after pushing request_a and request_b -> [Student A's request, Student B's request]
+
+class CategoryNode
+    __init__(label)
+        docstring: none
+        why: stores one category label and its child categories
+        scenario: CategoryNode("Course Registration").label -> "Course Registration"
+    getters: label, children
+        docstring: none
+        why: reads the label and returns a copy of children for controlled tree updates
+        scenario: Wi-Fi node.children -> []; adding to the returned list does not change the tree
+    add_child(node)
+        docstring: appends to children
+        why: attaches a category beneath its parent
+        scenario: academic.add_child(course_node) -> Course Registration appears under Academic Support when course_node is CategoryNode("Course Registration")
+    is_leaf()
+        docstring: answers whether children is empty
+        why: distinguishes selectable categories from grouping categories
+        scenario: CategoryNode("Wi-Fi").is_leaf() -> True
+
+class CategoryTree
+    __init__()
+        docstring: none
+        why: builds the fixed helpdesk hierarchy used to validate categories
+        scenario: CategoryTree() -> root "Campus Helpdesk" with four selectable leaves
+    getters: root
+        docstring: none
+        why: provides read-only access to the hierarchy root
+        scenario: tree.root.label -> "Campus Helpdesk"
+    display()
+        docstring: returns the hierarchy as indented lines, with the root first (pre-order).
+        why: gives the CLI a readable view of the category hierarchy
+        scenario: display()[0] -> "Campus Helpdesk"
+    _display_from(node, depth, lines)
+        docstring: none
+        why: walks each branch recursively and appends labels at the right indentation
+        scenario: _display_from(tree.root, 0, lines) -> appends Campus Helpdesk and all four leaves to lines
+    find(label)
+        docstring: returns the node with this given label, or None.
+        why: searches the hierarchy in O(k) time for a category node
+        scenario: find("Wi-Fi").label -> "Wi-Fi"
+    _find_from(node, label)
+        docstring: none
+        why: recursively checks each node to support the O(k) category search
+        scenario: _find_from(tree.root, "Learning Platform") -> the Learning Platform category node
+    is_valid_category(label)
+        docstring: returns true(i.e valid) only if the label exists in the tree AND is a leaf.
+        why: accepts only existing leaf labels, with O(k) validation
+        scenario: is_valid_category("Course Registration") -> True; is_valid_category("Academic Support") -> False
+    leaf_labels()
+        docstring: collects leaf labels by walking the tree (used by tests).
+        why: lists all selectable categories for checks and display
+        scenario: leaf_labels() -> ["Course Registration", "Timetable Enquiry", "Wi-Fi", "Learning Platform"]
+    _collect_leaves(node, leaves)
+        docstring: none
+        why: recursively gathers only nodes with no children
+        scenario: _collect_leaves(tree.root, leaves) -> appends the four selectable labels"""
+
 from models import Request
 
 # this file holds Node and LinkedWaitingLine classes
-
-"""Node class that holds 1 request and a next link, starting at None"""
-
 
 class Node:
     def __init__(self, request):
@@ -104,7 +231,7 @@ class ProcessingStack:
         return not self._values
 
     def pop(self) -> "Request | None":
-        """remove and return the top value in our stack or None if empty. O(1) amortized"""
+        """remove and return the top value in our stack or None if empty. O(1)"""
         if self.is_empty():
             return None
         top_value = self._values[-1]  # since it's a list under the hood

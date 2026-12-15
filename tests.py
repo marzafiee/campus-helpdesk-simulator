@@ -1,5 +1,64 @@
 """these are the Section 9 tests. each test starts from a fresh Helpdesk and uses plain assert
-sorted() is ONLY USED HERE as the reference answer. run: python tests.py"""
+sorted() is ONLY USED HERE as the reference answer. run: python tests.py
+
+functions in this file:
+
+ids(requests)
+    docstring: returns just the IDs of a list of requests
+    why: makes request ordering assertions concise
+    scenario: ids([request_a, request_b]) -> [1, 2]
+check_invariants(h)
+    docstring: checks every request is in exactly one place with the right status
+    why: detects lost, duplicated or incorrectly marked requests after operations
+    scenario: check_invariants(h) after registering Student A and Student B -> passes when both are pending in the line
+snapshot(h)
+    docstring: records registry order, line order, stack order, statuses and next ID so we can spot any change
+    why: captures all observable helpdesk state before a test operation
+    scenario: snapshot(Helpdesk()) -> ([], [], [], [], 1)
+worked_example_helpdesk()
+    docstring: returns a fresh helpdesk with Students A, B and C registered (worked example start)
+    why: gives the worked example tests a repeatable starting state
+    scenario: worked_example_helpdesk() -> line with requests for Students A, B and C
+test_empty_cases()
+    docstring: empty processing, undo and report change nothing; both sorts handle 0 and 1 items
+    why: verifies empty structures and one-item reports are handled safely
+    scenario: test_empty_cases() -> passes when empty process and undo return None
+test_one_node_trap()
+    docstring: processing the only request resets head AND tail; the line then works like new
+    why: checks endpoints are reset after removing the sole waiting request
+    scenario: test_one_node_trap() -> passes after Student A is processed and Student B is registered
+test_fifo_order()
+    docstring: requests are processed in the same order they were registered
+    why: verifies the waiting line follows first-in, first-out order
+    scenario: test_fifo_order() -> passes when requests 1 through 5 process in that order
+test_worked_example()
+    docstring: the full Section 7 table, including repeated undo after an intervening registration
+    why: checks registration, processing, undo and report behavior together
+    scenario: test_worked_example() -> passes with Students A, B, C and D in the documented sequence
+test_invalid_input_changes_nothing()
+    docstring: every bad input raises ValueError and leaves IDs, registry, line, stack and statuses unchanged
+    why: verifies rejected registration does not partially change helpdesk state
+    scenario: test_invalid_input_changes_nothing() -> passes after rejecting a non-leaf category and invalid minutes
+test_lookup_and_tree()
+    docstring: existing and missing IDs; all four leaves found by walking the tree; internal labels rejected
+    why: checks request lookup and category hierarchy behavior
+    scenario: test_lookup_and_tree() -> passes when Student B is found as request 2 and Wi-Fi is a valid leaf
+make_records(n, order)
+    docstring: builds n test requests with repeated minutes (so ties happen) in the given order
+    why: creates repeatable records for checking ordering and tie handling
+    scenario: make_records(3, "ascending") -> three requests with minute values 2, 3 and 4
+test_sorts_all_orders()
+    docstring: both sorts match sorted() on ascending, descending and shuffled input; ties go to the smaller ID
+    why: checks both algorithms return the same stable key order without changing input data
+    scenario: test_sorts_all_orders() -> passes for ascending, descending and shuffled records
+test_reports_preserve_state_after_mixed_ops()
+    docstring: after mixed operations, generating either report changes nothing and the one-place rule holds
+    why: verifies report generation leaves the registry, line, stack and statuses intact
+    scenario: test_reports_preserve_state_after_mixed_ops() -> passes after processing, undo and registration
+run_all()
+    docstring: runs every test, prints PASS or FAIL with its name, then the total
+    why: provides one command to run the full test suite and show its result
+    scenario: run_all() -> prints "8 / 8 tests passed" when all checks pass"""
 
 import random
 from helpdesk import Helpdesk

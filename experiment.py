@@ -1,5 +1,16 @@
 """this is the comparison-count experiment: 4 sizes x 3 orders x 2 sorts
-the counter is RESET BEFORE EVERY RUN and both sorts get the SAME INPUT. note:: run: python experiment.py"""
+the counter is RESET BEFORE EVERY RUN and both sorts get the SAME INPUT. note:: run: python experiment.py
+
+functions in this file:
+
+make_ascending(n)
+    docstring: builds n synthetic requests with IDs 1 to n and minutes 1 to n
+    why: creates the base records used to derive each experiment order
+    scenario: make_ascending(3) -> requests with IDs and minutes 1, 2 and 3
+run()
+    docstring: runs both sorts on all 12 datasets and prints one table
+    why: compares call counts across seed 222, four sizes and three input orders
+    scenario: run() -> prints counts for n = 50, 100, 200 and 400 in ascending, descending and shuffled order"""
 
 import random
 from models import Request

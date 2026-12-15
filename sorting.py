@@ -1,5 +1,32 @@
 """these are the two sorts for the report. both sort by (estimated_minutes, request_id) and both work on a COPY
-every key comparison goes through comes_before() so the COMPARISON COUNT IS FAIR between the two sorts"""
+every key comparison goes through comes_before() so the COMPARISON COUNT IS FAIR between the two sorts
+
+functions in this file:
+
+reset_comparisons()
+    docstring: sets the comparison counter back to 0
+    why: starts each algorithm run with an independent count
+    scenario: reset_comparisons() -> the next get_comparisons() returns 0
+get_comparisons()
+    docstring: returns the current comparison count
+    why: reports how many key checks the last run made
+    scenario: after reset_comparisons(), get_comparisons() -> 0
+comes_before(a, b)
+    docstring: counts ONE comparison and answers: does a's key come before b's key? with the parameters:
+    why: counts each comparison in one shared place using minutes then request ID
+    scenario: comes_before(request_b, request_c) -> True when Student B has 5 minutes and Student C has 10
+insertion_sort(requests)
+    docstring: returns a new sorted list using insertion sort - the input list is not changed
+    why: provides insertion ordering in O(n^2) worst case and O(n) best case, without changing the input
+    scenario: insertion_sort([request_a, request_b]) -> [request_b, request_a] for 15-minute Student A and 5-minute Student B
+merge_sort(requests)
+    docstring: returns a new sorted list using top-down merge sort - the input list is not changed
+    why: provides O(n log n) ordering on a copy for larger reports
+    scenario: merge_sort([request_a, request_b]) -> [request_b, request_a] for 15-minute Student A and 5-minute Student B
+_merge(left, right)
+    docstring: merges two sorted lists into one sorted list
+    why: combines ordered halves while sending every key check through comes_before()
+    scenario: _merge([request_b], [request_a]) -> [request_b, request_a] when their times are 5 and 15 minutes"""
 
 _comparisons = 0  # module-level counter shared by both sorts
 

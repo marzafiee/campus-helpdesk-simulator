@@ -1,6 +1,30 @@
 ## Request class
 """this is one student's ticket. it stores its own details and status. it does not hand out its own ID and does not validate anything - Helpdesk does
-so the REQUEST HOLDS THE DATA and the CONTROLLER MAKES THE DECISIONS"""
+so the REQUEST HOLDS THE DATA and the CONTROLLER MAKES THE DECISIONS
+
+functions in this file:
+
+class Request
+    __init__(request_id, student_alias, category, description, estimated_minutes)
+        docstring: initialise a new request with the parameters:
+        why: stores each detail once in protected attributes so the registry, line and stack share one record
+        scenario: Request(1, "Student A", "Course Registration", "Cannot add elective", 15) -> new request with status "Pending"
+    getters: request_id, student_alias, category, description, estimated_minutes, status
+        docstring: none
+        why: read-only access keeps outside code from reassigning a request field
+        scenario: r.status -> "Pending"; assigning r.status = "Done" -> AttributeError
+    mark_processed()
+        docstring: sets the status to processed
+        why: provides one controlled way to mark a request complete
+        scenario: after Helpdesk.process_next() takes request 1, r.status -> "Processed"
+    mark_pending()
+        docstring: sets the status to pending
+        why: restores the state when processing is undone
+        scenario: after Helpdesk.undo() restores request 1, r.status -> "Pending"
+    __str__()
+        docstring: none
+        why: gives the CLI one readable representation of all request details
+        scenario: str(r) -> "#1 | Student A | Course Registration | Cannot add elective | 15 minutes | Pending"""
 
 
 class Request:

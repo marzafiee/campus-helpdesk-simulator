@@ -1,5 +1,16 @@
 """this is the menu. it asks for input, calls Helpdesk and prints the result
-so NO RULES LIVE HERE - Helpdesk still validates everything"""
+so NO RULES LIVE HERE - Helpdesk still validates everything
+
+functions in this file:
+
+print_request_row(request)
+    docstring: prints one waiting request as a short row
+    why: keeps each waiting-list row consistent and easy to scan
+    scenario: print_request_row(request_b) -> prints Student B, Wi-Fi and 5 min on one row
+main()
+    docstring: creates one helpdesk and runs the menu loop until the user picks 0
+    why: connects menu input and output to Helpdesk operations
+    scenario: main() -> asks "Load the sample requests? (y/n)" before showing the menu"""
 
 from helpdesk import Helpdesk
 from sample_requests import DEMO_REQUESTS
