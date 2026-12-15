@@ -1,0 +1,14 @@
+Random seed: 222
+    n order        insertion   merge
+   50 ascending           49     133
+   50 descending        1225     153
+   50 shuffled           701     219
+  100 ascending           99     316
+  100 descending        4950     356
+  100 shuffled          2708     538
+  200 ascending          199     732
+  200 descending       19900     812
+  200 shuffled          9734    1292
+  400 ascending          399    1664
+  400 descending       79800    1824
+  400 shuffled         40752    2951
