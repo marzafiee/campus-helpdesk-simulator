@@ -61,4 +61,5 @@ class Request:
 
     # str function to read output
     def __str__(self) -> str:
-        return f"#{self.request_id} | {self.student_alias} | {self.category} | {self.description} | {self.estimated_minutes} minutes | {self.status}"
+        return (f"#{self._request_id} | {self._student_alias} | {self._category} | "
+                f"{self._description} | {self._estimated_minutes} minutes | {self._status}")
