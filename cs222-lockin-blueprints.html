@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CS 222 Lock-in Night · Blueprints · Eyra Inez Agbenu</title>
+<style>
+  :root {
+    --bg:#FFFFFF; --soft:#F9F8F7; --surface:#F0EFED; --text:#2C2C2B; --muted:#6B6863; --border:#E6E5E3;
+    --blue:#1A65B0; --blue-line:#2783DE; --blue-soft:#E5F2FC;
+    --green:#2A714B; --green-line:#46A171; --green-soft:#E8F1EC;
+    --orange:#9A5418; --orange-line:#D5803B; --orange-soft:#FBEBDE;
+    --red:#B23A2F; --red-soft:#FCE9E7;
+    --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 12px rgba(0,0,0,.04);
+    --r:8px; --r-lg:12px;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#191919; --soft:#202020; --surface:#2A2A29; --text:#FFFFFF; --muted:rgba(255,255,255,.68); --border:rgba(255,255,255,.18);
+      --blue:#7DB3EE; --blue-line:#5E9FE8; --blue-soft:rgba(94,159,232,.14);
+      --green:#8CCBA4; --green-line:#72BC8F; --green-soft:rgba(114,188,143,.14);
+      --orange:#E8A773; --orange-line:#DE9255; --orange-soft:rgba(222,146,85,.14);
+      --red:#F08C81; --red-soft:rgba(233,115,102,.14); --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--blue);text-underline-offset:3px}
+  :focus-visible{outline:2px solid var(--blue-line);outline-offset:2px}
+  code{font-family:var(--mono);font-size:.875em;background:var(--surface);padding:1px 6px;border-radius:4px}
+
+  .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .topbar-inner{max-width:980px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:14px;white-space:nowrap}
+  .meter{flex:1;min-width:160px;display:flex;align-items:center;gap:10px}
+  .meter-track{flex:1;height:8px;border-radius:4px;background:var(--surface);overflow:hidden}
+  .meter-fill{height:100%;width:0;background:var(--green-line);border-radius:4px;transition:width .3s ease}
+  .meter-label{font-family:var(--mono);font-size:13px;color:var(--muted);white-space:nowrap}
+  .countdown{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--orange);background:var(--orange-soft);padding:4px 10px;border-radius:999px;white-space:nowrap}
+
+  main{max-width:980px;margin:0 auto;padding:40px 24px 96px}
+  .eyebrow{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  h1{font-family:var(--serif);font-size:clamp(30px,4.4vw,42px);line-height:1.15;margin:0 0 14px;max-width:24ch}
+  h2{font-family:var(--serif);font-size:26px;line-height:1.25;margin:0 0 8px}
+  .lead{font-size:18px;max-width:680px;margin:0 0 20px}
+  p{margin:0 0 12px}
+
+  .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0 16px}
+  .how div{border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;background:var(--soft);font-size:14px}
+  .how strong{display:block;font-size:15px;margin-bottom:2px}
+  .how .n{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  details.rules{border:1px solid var(--border);border-radius:var(--r);margin:0 0 32px;background:var(--bg)}
+  details.rules summary{cursor:pointer;padding:12px 16px;font-weight:600;min-height:48px;display:flex;align-items:center;list-style:none}
+  details.rules summary::-webkit-details-marker{display:none}
+  details.rules summary::after{content:"+";margin-left:auto;font-family:var(--mono);color:var(--muted)}
+  details.rules[open] summary::after{content:"\2212"}
+  .rules-body{padding:4px 16px 16px;border-top:1px solid var(--border);font-size:15px}
+  .rules-body ul{margin:8px 0 0;padding-left:20px}
+  .rules-body li{margin-bottom:6px}
+
+  .map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 32px}
+  .map a{display:block;text-decoration:none;color:var(--text);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;font-size:13px;min-height:56px;background:var(--bg)}
+  .map a .t{display:block;font-weight:600;font-size:14px;line-height:1.3}
+  .map a .m{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .map a.done{background:var(--green-soft);border-color:transparent}
+  .map a.done .m{color:var(--green)}
+  .map a.now{border-color:var(--blue-line);box-shadow:0 0 0 1px var(--blue-line)}
+
+  .block{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--bg);box-shadow:var(--shadow);margin:0 0 20px;scroll-margin-top:80px;overflow:hidden}
+  .block.complete{border-color:color-mix(in srgb,var(--green-line) 50%,var(--border))}
+  .block-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;background:var(--soft);border-bottom:1px solid var(--border);cursor:pointer}
+  .block-num{font-family:var(--mono);font-weight:700;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface);flex-shrink:0}
+  .block.complete .block-num{background:var(--green-line);color:#fff}
+  .block-title{font-weight:700;font-size:17px;margin:0;flex:1;min-width:180px}
+  .block-title small{display:block;font-weight:500;font-size:13px;color:var(--muted);font-family:var(--mono)}
+  .pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+  .pill.blue{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+  .pill.green{background:var(--green-soft);color:var(--green);border-color:transparent}
+  .pill.orange{background:var(--orange-soft);color:var(--orange);border-color:transparent}
+  .toggle-btn{font:inherit;font-size:13px;font-weight:600;min-height:44px;min-width:44px;padding:0 12px;border-radius:var(--r);border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+  .block-body{padding:20px}
+  .block.collapsed .block-body{display:none}
+  .why{font-size:15px;color:var(--muted);margin:0 0 16px;max-width:720px}
+
+  .substep{margin:0 0 18px}
+  .substep h3{font-size:15px;margin:0 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .substep h3 code{font-size:14px}
+  ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  ol.steps li{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+  ol.steps input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--green-line);cursor:pointer}
+  ol.steps label{cursor:pointer;font-size:15px}
+  ol.steps input:checked + label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--border)}
+
+  .boxes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .box{border-radius:var(--r);padding:12px 14px;font-size:15px}
+  .box h4{margin:0 0 6px;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+  .box ul{margin:0;padding-left:18px}
+  .box li{margin-bottom:4px}
+  .box.edge{background:var(--orange-soft)} .box.edge h4{color:var(--orange)}
+  .box.check{background:var(--blue-soft)} .box.check h4{color:var(--blue)}
+  .done-when{margin-top:12px;padding:12px 14px;border-radius:var(--r);background:var(--green-soft);color:var(--green);font-weight:600;font-size:15px}
+  .cmd{display:flex;gap:8px;align-items:stretch;margin-top:8px}
+  .cmd pre{flex:1;margin:0;padding:10px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);font-family:var(--mono);font-size:13px;white-space:pre-wrap;word-break:break-word}
+  .copy{font:inherit;font-size:13px;font-weight:600;min-width:64px;min-height:44px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+  .copy.ok{background:var(--green-soft);color:var(--green);border-color:transparent}
+  .prompt{margin-top:12px;border:1px dashed var(--border);border-radius:var(--r);padding:10px 12px}
+  .prompt .lbl{font-size:13px;font-weight:700;color:var(--muted)}
+
+  table.mini{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  table.mini th,table.mini td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  table.mini th{color:var(--muted);font-weight:600;background:var(--soft)}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r);margin-top:8px}
+  .table-wrap table.mini{margin:0}
+
+  .reset-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:32px;font-size:14px;color:var(--muted)}
+  footer{max-width:980px;margin:0 auto;padding:24px;border-top:1px solid var(--border);font-size:14px;color:var(--muted)}
+
+  @media (max-width:820px){.map{grid-template-columns:repeat(3,minmax(0,1fr))}.how{grid-template-columns:1fr 1fr}.boxes{grid-template-columns:1fr}}
+  @media (max-width:520px){main{padding:28px 16px 72px}.topbar-inner{padding:8px 16px;gap:8px}.block-head{padding:12px 14px}.block-body{padding:16px}.map{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:1fr 1fr;gap:8px}.how div{padding:10px}.brand{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">CS 222 · Lock-in</span>
+    <div class="meter" aria-label="Overall progress">
+      <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+      <span class="meter-label" id="meter-label">0 / 0 steps</span>
+    </div>
+    <span class="countdown" id="countdown" aria-live="off">Due Tue 15 Dec 09:00 GMT</span>
+  </div>
+</div>
+
+<main>
+  <p class="eyebrow">CS 222 · Campus Helpdesk Simulator · Eyra Inez Agbenu</p>
+  <h1>Lock-in night: every block, broken into steps you can write</h1>
+  <p class="lead">Plain-English blueprints for each file, in the order that banks the most marks first. Tick each step as you write it. Your ticks are saved in this browser.</p>
+
+  <div class="how">
+    <div><span class="n">01</span><strong>Read the step</strong>Plain words, no code.</div>
+    <div><span class="n">02</span><strong>Write it yourself</strong>One step ≈ one to three lines.</div>
+    <div><span class="n">03</span><strong>Run the check</strong>Copy the command, compare the output.</div>
+    <div><span class="n">04</span><strong>pair.sh review</strong>Hints only, then commit.</div>
+  </div>
+
+  <details class="rules">
+    <summary>Rules to keep in view (forbidden tools, AI boundary, invariants)</summary>
+    <div class="rules-body">
+      <ul>
+        <li><strong>You write every line.</strong> AI explains, plans, reviews with hints and explains errors. State this in the AI-use statement.</li>
+        <li><strong>Forbidden:</strong> <code>collections.deque</code>, <code>queue.Queue</code>, linked-list or tree packages, <code>dict</code> or <code>set</code> for storage, <code>sorted()</code> or <code>.sort()</code> in the app or experiment. <code>sorted()</code> only inside <code>tests.py</code> as a reference.</li>
+        <li><strong>One-place rule:</strong> every request is in the registry and in exactly one of: waiting line (Pending) or stack (Processed). Same object, never copied.</li>
+        <li><strong>One-node trap:</strong> removing the only node sets head and tail to None and size to 0.</li>
+        <li><strong>Rejected input changes nothing:</strong> no ID used, nothing added anywhere.</li>
+        <li><strong>Sorting:</strong> on a separate copy, key (estimated_minutes, request_id) ascending, count 1 per full key comparison.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Tonight's map</h2>
+  <p class="why" style="margin-bottom:12px">Highest marks per hour first. If time runs out, everything above the line you reached still counts.</p>
+  <nav class="map" id="map" aria-label="Blocks"></nav>
+
+  <div id="blocks"></div>
+
+  <div class="reset-row">
+    <span>Ticks are stored only in this browser on this device.</span>
+    <button class="toggle-btn" id="reset-all" type="button">Clear all ticks</button>
+  </div>
+</main>
+
+<footer>CS 222 Lock-in Night · Blueprints are planning only: every line of Python is written by Inez.</footer>
+
+<script>
+const BLOCKS = [
+{
+  id:"request", title:"Request class", file:"models.py", marks:"part of 10", time:"30 min",
+  why:"The data object everything else points to. Holds its own details and status; never validates, never picks its own ID.",
+  subs:[
+    { name:"__init__", steps:[
+      "Class <code>Request</code> with a one-line docstring.",
+      "<code>__init__</code> takes request_id, student_alias, category, description, estimated_minutes, with type hints and <code>-&gt; None</code>.",
+      "Store each as a protected attribute (leading underscore).",
+      "Add <code>_status</code>, always starting as \"Pending\"."
+    ]},
+    { name:"Read-only properties", steps:[
+      "One property per protected attribute, same name without the underscore, returning it.",
+      "No setters anywhere. That is what makes the fields read-only."
+    ]},
+    { name:"Status changes", steps:[
+      "<code>mark_processed()</code> sets status to \"Processed\".",
+      "<code>mark_pending()</code> sets status to \"Pending\"."
+    ]},
+    { name:"__str__", steps:[
+      "Return one readable line: ID, alias, category, minutes, status."
+    ]}
+  ],
+  edge:["Do not validate here. The Helpdesk validates before it creates a Request.","Keep status as exactly \"Pending\" or \"Processed\" (same spelling everywhere)."],
+  check:'python -c "from models import Request; r = Request(1, \'Student A\', \'Course Registration\', \'Cannot add elective\', 15); r.mark_processed(); print(r); print(r.status)"',
+  done:"Prints your line ending in Processed, then Processed.",
+  prompt:"Review models.py against AGENTS.md. Check encapsulation (protected fields, read-only properties, no setters). Hints only, no code."
+},
+{
+  id:"line", title:"Node + LinkedWaitingLine", file:"structures.py", marks:"18", time:"45 min",
+  why:"The biggest criterion. Your own singly linked list with head, tail and size. Constant time at both ends.",
+  subs:[
+    { name:"Node", steps:[
+      "Class <code>Node</code> holding one request and a link to the next node, which starts as None."
+    ]},
+    { name:"LinkedWaitingLine setup", steps:[
+      "Protected head, tail (both None) and size (0) in <code>__init__</code>.",
+      "Read-only properties for head, tail and size.",
+      "<code>is_empty()</code> answers whether size is 0.",
+      "<code>__len__</code> returns size."
+    ]},
+    { name:"add_last(request)", steps:[
+      "Wrap the request in a new node.",
+      "If the line is empty, the new node becomes both head and tail.",
+      "Otherwise link the current tail to the new node, then make the new node the tail.",
+      "Add one to size."
+    ]},
+    { name:"add_first(request) (used by undo)", steps:[
+      "Wrap the request in a new node.",
+      "If the line is empty, the new node becomes both head and tail.",
+      "Otherwise point the new node at the current head, then make the new node the head.",
+      "Add one to size."
+    ]},
+    { name:"remove_first()", steps:[
+      "If the line is empty, return None (pick this rule and keep it).",
+      "Remember the head node.",
+      "Move head to the next node.",
+      "Subtract one from size.",
+      "If head is now None, set tail to None as well. This is the one-node trap.",
+      "Cut the old node's next link (tidy), and return its request."
+    ]},
+    { name:"Traversal", steps:[
+      "A method that walks from head following next links until None, collecting each request into a plain list, and returns that list (used for display and tests)."
+    ]}
+  ],
+  edge:["Removing the only node must reset head AND tail.","Empty line, then add again: must work like new.","add_first on an empty line must also set tail."],
+  check:'python -c "from models import Request; from structures import LinkedWaitingLine; q = LinkedWaitingLine(); [q.add_last(Request(i, \'S\', \'Wi-Fi\', \'d\', 5)) for i in (1,2,3)]; print([q.remove_first().request_id for _ in range(3)], q.head, q.tail, len(q)); q.add_last(Request(4, \'S\', \'Wi-Fi\', \'d\', 5)); print(q.head is q.tail, len(q))"',
+  done:"Prints [1, 2, 3] None None 0, then True 1.",
+  prompt:"Review LinkedWaitingLine in structures.py against AGENTS.md. Focus on the one-node trap and add_first on an empty line. Hints only."
+},
+{
+  id:"stacktree", title:"ProcessingStack + CategoryTree", file:"structures.py", marks:"12 + 8", time:"45 min",
+  why:"The undo history and the topic rules. The tree must be walked for both printing and validating, never hard-coded.",
+  subs:[
+    { name:"ProcessingStack", steps:[
+      "Protected Python list inside, starting empty.",
+      "<code>push(request)</code> appends to the end of the list.",
+      "<code>pop()</code>: if empty return None, otherwise remove and return the last item.",
+      "<code>peek()</code> returns the last item without removing it, or None.",
+      "<code>is_empty()</code> and <code>__len__</code>."
+    ]},
+    { name:"CategoryNode", steps:[
+      "Holds a label and a list of children, starting empty.",
+      "<code>add_child(node)</code> appends to children.",
+      "<code>is_leaf()</code> answers whether children is empty."
+    ]},
+    { name:"CategoryTree build", steps:[
+      "In <code>__init__</code>, create the root \"Campus Helpdesk\".",
+      "Create \"Academic Support\" and \"IT Support\" and add both to the root.",
+      "Add \"Course Registration\" and \"Timetable Enquiry\" under Academic Support.",
+      "Add \"Wi-Fi\" and \"Learning Platform\" under IT Support. That is all 7 nodes."
+    ]},
+    { name:"Recursive display", steps:[
+      "A helper that takes a node and a depth.",
+      "Produce the node's label indented by the depth (e.g. a few spaces per level).",
+      "Call itself on each child with depth plus one.",
+      "The public display method starts the helper at the root with depth 0 (return lines or print them; be consistent)."
+    ]},
+    { name:"Recursive find + validate", steps:[
+      "<code>find(label)</code>: if this node's label matches, return it; otherwise ask each child in turn and return the first hit; if none, return None.",
+      "<code>is_valid_category(label)</code>: find the node; valid only if it exists AND is a leaf."
+    ]}
+  ],
+  edge:["Internal labels are found but rejected because they have children.","No list of the four leaf names anywhere in the code."],
+  check:'python -c "from structures import CategoryTree; t = CategoryTree(); print([t.is_valid_category(x) for x in (\'Wi-Fi\', \'IT Support\', \'Campus Helpdesk\', \'Printing\')])"',
+  done:"Prints [True, False, False, False], and the display shows 7 lines with Course Registration and Timetable Enquiry indented under Academic Support.",
+  prompt:"Review ProcessingStack and CategoryTree against AGENTS.md. Is validation done by walking the tree? Hints only."
+},
+{
+  id:"helpdesk", title:"Helpdesk controller", file:"helpdesk.py", marks:"rest of 10 + 18 + 12", time:"1 hr 30",
+  why:"Owns the registry, the ID counter and all the rules. Every operation keeps the one-place rule true.",
+  subs:[
+    { name:"Setup", steps:[
+      "<code>__init__</code>: empty registry list, next ID 1, a LinkedWaitingLine, a ProcessingStack, a CategoryTree."
+    ]},
+    { name:"register(alias, category, description, minutes)", steps:[
+      "Alias: must be a string and not blank after stripping spaces.",
+      "Description: same rule.",
+      "Category: must be a string and the tree must say it is a valid leaf.",
+      "Minutes: reject a bool FIRST (True counts as an int in Python), then require an int greater than 0.",
+      "If any check fails: return a clear failure (None plus a message, or raise ValueError; pick one) and change nothing.",
+      "Otherwise create the Request with the next ID, append it to the registry, add it to the rear of the line, then add one to next ID.",
+      "Return the new request."
+    ]},
+    { name:"process_next()", steps:[
+      "If the line is empty, report it and change nothing.",
+      "Remove the front request, mark it processed, push it on the stack, return it."
+    ]},
+    { name:"undo()", steps:[
+      "If the stack is empty, report it and change nothing.",
+      "Pop the top request, mark it pending, add it to the FRONT of the line, return it."
+    ]},
+    { name:"find_by_id(request_id)", steps:[
+      "Walk the registry list one by one; return the request whose ID matches, or None. No dict."
+    ]},
+    { name:"Views", steps:[
+      "Waiting line view: the line's traversal, front to rear.",
+      "Registry view: every request in registration order.",
+      "Tree view: the tree's display.",
+      "Load samples: register each tuple from sample_requests.py through register(), so validation still applies."
+    ]},
+    { name:"sorted_report(algorithm)", steps:[
+      "Make a new list holding the same request references as the registry.",
+      "Pass that copy to insertion or merge sort (from sorting.py) and return the result. The registry is never touched."
+    ]}
+  ],
+  edge:["Registering never touches the stack.","Bool minutes, \"15\" as a string, 0 and negatives are all rejected with no ID used.","After every operation: registry size = line size + stack size."],
+  check:'python -c "from helpdesk import Helpdesk; h = Helpdesk(); h.register(\'Student A\', \'Course Registration\', \'x\', 15); h.register(\'Student B\', \'Wi-Fi\', \'x\', 5); h.register(\'Student C\', \'Learning Platform\', \'x\', 10); h.process_next(); h.register(\'Student D\', \'Timetable Enquiry\', \'x\', 5); h.process_next(); h.undo(); h.undo(); print([r.status for r in h.registry]); print(h.register(\'E\', \'IT Support\', \'x\', 5), h.register(\'E\', \'Wi-Fi\', \'x\', True))"',
+  done:"All four statuses print Pending (Fig. 1 steps 1 to 6), the two bad registrations fail, and a fifth valid registration would still get ID 5. Adjust the attribute name if your registry property is named differently.",
+  prompt:"Review helpdesk.py against AGENTS.md: validation order, bool check, nothing changes on rejection, one-place rule after every operation. Hints only."
+},
+{
+  id:"sorting", title:"Insertion sort, merge sort, counter", file:"sorting.py", marks:"14", time:"1 hr",
+  why:"Both sorts written by you, on a copy, with a fair comparison count that the experiment reuses.",
+  subs:[
+    { name:"Counter + key comparison", steps:[
+      "A module-level comparison count starting at 0, plus a function to reset it and one to read it.",
+      "A helper that takes two requests, adds 1 to the count, and answers whether the first one's key (minutes, ID) comes before the second's. Every key comparison in both sorts goes through this helper, and nothing else counts."
+    ]},
+    { name:"insertion_sort(requests)", steps:[
+      "Start from a new list copied from the input.",
+      "For each position from the second item to the end: hold that item as current.",
+      "Look left one position at a time: while there is an item to the left and current comes before it (ask the helper), shift that item one place right.",
+      "Drop current into the gap you stopped at.",
+      "Return the list."
+    ]},
+    { name:"merge_sort(requests)", steps:[
+      "If the list has 0 or 1 items, return a copy of it.",
+      "Split at the middle into a left half and a right half.",
+      "Sort each half by calling merge_sort on it.",
+      "Merge: keep a position in each half; while both still have items, take the front item that comes first (ask the helper) and append it to the result.",
+      "When one half runs out, append the rest of the other half without comparing.",
+      "Return the merged list."
+    ]}
+  ],
+  edge:["Loop bounds and index checks are NOT comparisons.","Never call sorted() or .sort() here.","Input list must come out unchanged."],
+  check:"Counter sanity check: insertion sort on an ascending list of n items should count exactly n - 1; on a descending list exactly n(n - 1) / 2. If your numbers differ, the counter is counting the wrong thing.",
+  checkIsText:true,
+  done:"Sorting the four worked-example requests gives IDs 2, 4, 3, 1 with both algorithms, and the registry still reads 1, 2, 3, 4.",
+  prompt:"Review sorting.py against AGENTS.md: is exactly one count added per full key comparison, and does the input stay unchanged? Hints only."
+},
+{
+  id:"cli", title:"Menu", file:"cli.py", marks:"supports all", time:"30 min",
+  why:"Asks, calls, prints. No rules live here.",
+  subs:[
+    { name:"Menu loop", steps:[
+      "Create one Helpdesk (load the samples if your brief says to).",
+      "Loop: print the numbered menu (the brief's 7 actions plus 0 to exit) and read a choice.",
+      "For each choice, ask for any inputs, call the matching Helpdesk method, print the result.",
+      "For minutes, try converting the typed text to an int; if that fails, tell the user and go back to the menu (the Helpdesk still validates the number).",
+      "Anything that is not a menu number prints a short message and loops again.",
+      "Run the loop only under the <code>if __name__ == \"__main__\":</code> guard."
+    ]}
+  ],
+  edge:["Typing letters for minutes must not crash.","No validation logic copied into the CLI."],
+  check:"python cli.py",
+  done:"You can run the whole Fig. 1 worked example from the menu without a crash.",
+  prompt:"Run cli.py with me. Does any business logic live in the CLI instead of Helpdesk? Hints only."
+},
+{
+  id:"tests", title:"Tests + saved results", file:"tests.py · test_results.txt", marks:"8", time:"1 hr",
+  why:"One test function per Section 9 group, each starting from a fresh Helpdesk. Match the group names to your brief.",
+  subs:[
+    { name:"Runner", steps:[
+      "Each test is a function using plain assert.",
+      "A runner calls each test, prints PASS or FAIL with its name, and prints a total at the end.",
+      "A small helper that asserts registry size = line size + stack size, reused in tests."
+    ]},
+    { name:"Test groups (check against Section 9)", steps:[
+      "Registration: IDs start at 1 and increase; new requests are Pending and in the registry and the line.",
+      "Validation: blank, whitespace, internal labels, bool, 0, negative, string minutes all rejected; next ID and all sizes unchanged.",
+      "FIFO: processing order matches registration order.",
+      "One-node trap: register one, process it, line empty with head and tail None; register another and process it successfully.",
+      "Undo: returns to the front as Pending; repeated undo works; registering between does not clear the stack; undo on an empty stack is safe.",
+      "Category tree: leaves valid, the 3 internal labels invalid, display has 7 lines in visit order.",
+      "Sorting: worked example gives 2, 4, 3, 1 with both sorts; both match <code>sorted()</code> on shuffled data; registry and line order unchanged."
+    ]},
+    { name:"Save output", steps:[
+      "Run the suite and save its output to test_results.txt (command below)."
+    ]}
+  ],
+  edge:["sorted() only here, only as the reference answer."],
+  check:"python tests.py > test_results.txt",
+  done:"Every test prints PASS and test_results.txt contains the full output.",
+  prompt:"Compare tests.py with the Section 9 list in the brief. Which case is missing or weak? Hints only."
+},
+{
+  id:"experiment", title:"12-dataset experiment", file:"experiment.py", marks:"part of 12", time:"40 min",
+  why:"Same data to both sorts, counters reset each run, one table out.",
+  subs:[
+    { name:"Data", steps:[
+      "State a fixed random seed at the top (any number, written in the report).",
+      "For each n in 50, 100, 200, 400 build three lists of synthetic Request objects with unique IDs and a valid leaf category.",
+      "Ascending: create them with increasing minutes. Descending: create them with decreasing minutes. Shuffled: a copy of ascending, shuffled with the seeded random module. (No sorted() needed.)"
+    ]},
+    { name:"Runs", steps:[
+      "For each of the 12 lists: reset the counter, run insertion sort on a copy, read the count.",
+      "Reset again, run merge sort on a fresh copy, read the count.",
+      "Print one table: n, order, insertion count, merge count (24 numbers). Save the output to a text file for the report."
+    ]}
+  ],
+  edge:["Reset before EVERY run.","Both sorts get identical starting lists."],
+  check:"python experiment.py > experiment_results.txt",
+  done:"Insertion ascending shows n - 1 and descending shows n(n - 1) / 2; merge counts sit far below insertion on descending and shuffled data.",
+  prompt:"Run experiment.py. Are counters reset before every run and do both sorts get the same input? Hints only."
+},
+{
+  id:"report", title:"Analysis report (2 to 3 pages)", file:"report.pdf", marks:"12", time:"1 hr 30",
+  why:"Short and exact. Every number comes from your own output files.",
+  subs:[
+    { name:"Sections", steps:[
+      "Design justifications (about half a page): why a linked line (O(1) at both ends, undo needs the front), why a list-backed stack, why a tree, why a registry list, why sort a copy.",
+      "Complexity table: the 8 operations from the brief, with worst-case time, amortized where it differs, and auxiliary space. Define n, p and k as the brief does.",
+      "Point out Python list append is O(1) amortized but O(n) worst case on resize, while the linked line's end operations are O(1) worst case.",
+      "Experiment: the 24-count table, the seed, and one paragraph explaining the pattern (insertion linear on ascending, quadratic otherwise; merge steady at about n log n).",
+      "Testing: one or two lines saying all groups pass, pointing to test_results.txt.",
+      "AI-use statement: which tool, what it was used for (concept explanations, planning, plain-English method blueprints, hint-only reviews, error explanations), and that all code was written by you."
+    ]}
+  ],
+  edge:["Hard cap: 3 pages. Cut prose before cutting the table."],
+  check:"Export to PDF and count the pages.",
+  checkIsText:true,
+  done:"2 to 3 pages, and every number matches your output files.",
+  prompt:"Check my report against the rubric: is anything required missing, and does every number match experiment_results.txt? Hints only."
+},
+{
+  id:"ship", title:"README, clean run, ZIP", file:"README.md · .zip", marks:"3 + all", time:"35 min",
+  why:"Make sure the marker can run it in one go.",
+  subs:[
+    { name:"README", steps:[
+      "How to run the app and how to run the tests (one command each).",
+      "One line per main class and what it does.",
+      "Citations (textbook, sample data) and the AI-use acknowledgement."
+    ]},
+    { name:"Clean run + ZIP", steps:[
+      "Copy the required files into a fresh folder and run the app, tests and experiment from there.",
+      "Audit: search every .py file except tests.py for deque, Queue, dict(, set(, sorted( and .sort(; fix any hit.",
+      "ZIP: all .py files, sample_requests.py, tests.py, test_results.txt, README.md, the report PDF.",
+      "Submit before 09:00 GMT, then reopen the submission to confirm it uploaded."
+    ]}
+  ],
+  edge:["No __pycache__ or editor folders needed in the ZIP."],
+  check:"Open the ZIP and run it once more from the extracted folder.",
+  checkIsText:true,
+  done:"Submitted, confirmed, and you can sleep.",
+  prompt:"Audit the repo for forbidden tools per AGENTS.md (ignore tests.py for sorted). List any hits with file and line."
+}
+];
+
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const KEY = "cs222-lockin:";
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function copyText(text, btn){
+  const done = () => { btn.textContent = "Copied"; btn.classList.add("ok"); setTimeout(()=>{btn.textContent="Copy";btn.classList.remove("ok");},1400); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(()=>fallback());
+  else fallback();
+  function fallback(){ const t=document.createElement("textarea"); t.value=text; document.body.appendChild(t); t.select(); try{document.execCommand("copy");}catch(e){} t.remove(); done(); }
+}
+
+function build(){
+  const wrap = document.getElementById("blocks");
+  BLOCKS.forEach((b, bi) => {
+    const el = document.createElement("section");
+    el.className = "block"; el.id = "b-" + b.id;
+    let html = '<div class="block-head" data-toggle>' +
+      '<span class="block-num">' + (bi+1) + '</span>' +
+      '<p class="block-title">' + b.title + '<small>' + b.file + '</small></p>' +
+      '<span class="pill blue">' + b.marks + ' marks</span><span class="pill">' + b.time + '</span>' +
+      '<span class="pill" data-count></span>' +
+      '<button class="toggle-btn" type="button" aria-expanded="true" data-tbtn>Hide</button></div>';
+    html += '<div class="block-body"><p class="why">' + b.why + '</p>';
+    b.subs.forEach((s, si) => {
+      html += '<div class="substep"><h3>' + s.name.replace(/^(__\w+__|[a-z_]+\([^)]*\)|[A-Z][a-z]+[A-Z]\w*|Node)/, '<code>$1</code>') + '</h3><ol class="steps">';
+      s.steps.forEach((st, k) => {
+        const id = b.id + "-" + si + "-" + k;
+        html += '<li><input type="checkbox" id="' + id + '" data-step="' + id + '"><label for="' + id + '">' + st + '</label></li>';
+      });
+      html += '</ol></div>';
+    });
+    html += '<div class="boxes"><div class="box edge"><h4>Edge cases</h4><ul>' + b.edge.map(x=>'<li>'+x+'</li>').join('') + '</ul></div>' +
+      '<div class="box check"><h4>Check</h4>' +
+      (b.checkIsText ? '<p style="margin:0">' + b.check + '</p>' :
+        '<div class="cmd"><pre>' + esc(b.check) + '</pre><button class="copy" type="button" data-copy="' + esc(b.check).replace(/"/g,"&quot;") + '">Copy</button></div>') +
+      '</div></div>';
+    html += '<div class="done-when">Done when: ' + b.done + '</div>';
+    html += '<div class="prompt"><span class="lbl">pair.sh prompt</span><div class="cmd"><pre>' + esc(b.prompt) + '</pre><button class="copy" type="button" data-copy="' + esc(b.prompt).replace(/"/g,"&quot;") + '">Copy</button></div></div>';
+    html += '</div>';
+    el.innerHTML = html;
+    wrap.appendChild(el);
+  });
+
+  document.querySelectorAll("[data-step]").forEach(cb => {
+    cb.checked = store.get(KEY + cb.dataset.step) === "1";
+    cb.addEventListener("change", () => { cb.checked ? store.set(KEY+cb.dataset.step,"1") : store.del(KEY+cb.dataset.step); update(); });
+  });
+  document.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", (e) => { e.stopPropagation(); const t=document.createElement("textarea"); t.innerHTML=btn.dataset.copy; copyText(t.value, btn); });
+  });
+  document.querySelectorAll(".block").forEach(bl => {
+    const btn = bl.querySelector("[data-tbtn]");
+    const toggle = () => { bl.classList.toggle("collapsed"); const c = bl.classList.contains("collapsed"); btn.textContent = c ? "Show" : "Hide"; btn.setAttribute("aria-expanded", String(!c)); };
+    bl.querySelector("[data-toggle]").addEventListener("click", (e) => { if (e.target.closest(".copy")) return; toggle(); });
+  });
+  document.getElementById("reset-all").addEventListener("click", () => {
+    if (!confirm("Clear every tick?")) return;
+    document.querySelectorAll("[data-step]").forEach(cb => { cb.checked = false; store.del(KEY+cb.dataset.step); });
+    update();
+  });
+}
+
+function update(){
+  let total=0, done=0, firstOpen=null;
+  const map = document.getElementById("map"); map.innerHTML = "";
+  BLOCKS.forEach((b, bi) => {
+    const bl = document.getElementById("b-" + b.id);
+    const cbs = bl.querySelectorAll("[data-step]");
+    const d = [...cbs].filter(c=>c.checked).length;
+    total += cbs.length; done += d;
+    const complete = d === cbs.length;
+    bl.classList.toggle("complete", complete);
+    const cnt = bl.querySelector("[data-count]");
+    cnt.textContent = complete ? "Done" : d + " / " + cbs.length;
+    cnt.className = "pill" + (complete ? " green" : "");
+    if (!complete && firstOpen === null) firstOpen = bi;
+    const a = document.createElement("a");
+    a.href = "#b-" + b.id;
+    a.innerHTML = '<span class="t">' + (bi+1) + '. ' + b.title + '</span><span class="m">' + (complete ? "done" : d + "/" + cbs.length + " · " + b.time) + '</span>';
+    if (complete) a.classList.add("done");
+    map.appendChild(a);
+  });
+  if (firstOpen !== null) map.children[firstOpen].classList.add("now");
+  document.getElementById("meter-fill").style.width = (total ? done/total*100 : 0) + "%";
+  document.getElementById("meter-label").textContent = done + " / " + total + " steps";
+}
+
+function tick(){
+  const due = Date.UTC(2026, 11, 15, 9, 0, 0);
+  const ms = due - Date.now();
+  const el = document.getElementById("countdown");
+  if (ms <= 0) { el.textContent = "Deadline passed"; return; }
+  const h = Math.floor(ms/3600000), m = Math.floor(ms%3600000/60000);
+  el.textContent = h + "h " + String(m).padStart(2,"0") + "m to 09:00 GMT";
+}
+
+build(); update(); tick(); setInterval(tick, 30000);
+</script>
+</body>
+</html>
